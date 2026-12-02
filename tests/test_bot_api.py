@@ -61,3 +61,15 @@ def test_check_bot_status_empty_task_id():
     client = TestClient(app)
     response = client.get("/bot/status/%20")
     assert response.status_code == 400
+
+
+def test_run_bot_task_submitted_at():
+    """Test that POST /bot/run includes submitted_at timestamp."""
+    client = TestClient(app)
+    response = client.post("/bot/run", json={"task_id": "test-task-003", "priority": 5, "timeout": 60})
+    assert response.status_code == 200
+    data = response.json()
+    assert "submitted_at" in data
+    # Verify it's a valid ISO format timestamp
+    from datetime import datetime
+    datetime.fromisoformat(data["submitted_at"])

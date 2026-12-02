@@ -4,6 +4,7 @@ This module provides REST endpoints for bot task execution and control.
 """
 
 from pydantic import BaseModel, Field
+from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
@@ -28,6 +29,7 @@ class BotTaskResponse(BaseModel):
     priority: int
     timeout: int
     message: str
+    submitted_at: str
 
 
 router = APIRouter(prefix="/bot", tags=["bot"])
@@ -59,6 +61,7 @@ async def run_bot_task(request: BotTaskRequest) -> BotTaskResponse:
         priority=request.priority,
         timeout=request.timeout,
         message="Bot task queued for execution",
+        submitted_at=datetime.now().isoformat(),
     )
 
 
