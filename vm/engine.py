@@ -80,8 +80,12 @@ class VMEngine:
     def reset(self) -> dict:
         """Reset the Virtual Machine to initial state.
 
+        Regardless of the current VM state, this method resets the VM to the
+        initial ``created`` state. This is useful for restarting a VM sequence
+        without manually calling ``stop()`` first.
+
         Returns:
-            dict with VM status information.
+            dict with VM status information, always with ``state`` set to ``created``.
         """
         self.state = "created"
         return {
