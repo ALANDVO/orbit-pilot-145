@@ -67,3 +67,14 @@ def test_vm_get_status():
     assert status["id"] == "status-vm"
     assert status["state"] == "created"
     assert status["config"]["memory_mb"] == 1024
+
+
+def test_vm_reset_from_running():
+    """Test that VM reset sets state to created even from running state."""
+    vm = VMEngine(config={"name": "reset-from-running"})
+    vm.start()
+    assert vm.state == "running"
+    result = vm.reset()
+    assert result["state"] == "created"
+    assert vm.state == "created"
+    assert vm.id == "reset-from-running"
