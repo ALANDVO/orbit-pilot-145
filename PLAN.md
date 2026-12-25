@@ -15,7 +15,7 @@ Status: done
 Acceptance:
 - Run checks, fix failures, and implement the next planned feature
 
-Implementation: `Updated tests/test_bot_api.py to use FastAPI app wrapper for proper HTTP error response capture`
+Implementation: `Integrated VMEngine into api/bot.py — run_bot_task creates and starts a VM per task; check_bot_status queries VM registry for task status`
 
 Tests: `tests/test_bot_api.py — all 6 tests now pass (previously 3 of 6 failed due to TestClient/HTTPException handling)`
 

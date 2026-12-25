@@ -8,6 +8,8 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
+from vm.engine import VMEngine
+
 
 class BotTaskRequest(BaseModel):
     """Request model for running a bot task."""
@@ -34,6 +36,9 @@ class BotTaskResponse(BaseModel):
 
 router = APIRouter(prefix="/bot", tags=["bot"])
 
+# Registry mapping task_id -> VMEngine instance for status tracking
+_vm_registry: dict = {}
+
 
 @router.post("/run", response_model=BotTaskResponse, summary="Run a bot task")
 async def run_bot_task(request: BotTaskRequest) -> BotTaskResponse:
@@ -54,7 +59,11 @@ async def run_bot_task(request: BotTaskRequest) -> BotTaskResponse:
             detail="task_id must be a non-empty string",
         )
 
-    # TODO: Integrate with VM engine for actual task execution
+    # Integrate with VM engine: create and start a VM for this task
+    vm = VMEngine(config={"name": request.task_id})
+    vm.start()
+    _vm_registry[request.task_id] = vm
+
     return BotTaskResponse(
         status="queued",
         task_id=request.task_id,
@@ -84,7 +93,17 @@ async def check_bot_status(task_id: str) -> dict:
             detail="task_id must be a non-empty string",
         )
 
-    # TODO: Implement actual status checking
+    # Check VM status if this task has been registered
+    if task_id in _vm_registry:
+        vm = _vm_registry[task_id]
+        return {
+            "task_id": task_id,
+            "status": vm.state,
+            "progress": 0,
+            "message": "Task status check via VM engine",
+        }
+
+    # Default status for unknown tasks
     return {
         "task_id": task_id,
         "status": "pending",
