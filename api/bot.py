@@ -96,11 +96,13 @@ async def check_bot_status(task_id: str) -> dict:
     # Check VM status if this task has been registered
     if task_id in _vm_registry:
         vm = _vm_registry[task_id]
+        status = vm.get_status()
         return {
             "task_id": task_id,
-            "status": vm.state,
+            "status": status["state"],
             "progress": 0,
             "message": "Task status check via VM engine",
+            "config": status.get("config"),
         }
 
     # Default status for unknown tasks
